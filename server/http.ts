@@ -1,12 +1,8 @@
-import { createServer } from 'node:http'
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { lobby, CommandError, type Store } from './lobby.js'
 import { readFileSync, readdirSync } from 'node:fs'
-import { pathToFileURL } from 'node:url'
 
-import { storage } from './storage.js'
-
-function staticFiles() {
-  const root = new URL('./web/', import.meta.url)
+function staticFiles(root: URL) {
   const assets = new Map<string, { type: string; body: Buffer }>()
   const types: Record<string, string> = {
     html: 'text/html',
@@ -25,15 +21,23 @@ function staticFiles() {
 function check(ok: unknown, message: string) {
   if (!ok) throw new CommandError(message)
 }
-export function server(store?: Store) {
-  const assets = staticFiles()
+export function server(root: URL, store?: Store) {
+  const assets = staticFiles(root)
   const dispatch = lobby(store)
-  return createServer(async (req, res) => {
-    const path = (req.url ?? '').split('?')[0]
+  return createServer((req, res) => {
+    void handle(req, res).catch((error: unknown) => {
+      console.error(error)
+      res.destroy()
+    })
+  })
+
+  async function handle(req: IncomingMessage, res: ServerResponse) {
+    const [path = ''] = (req.url ?? '').split('?')
     const asset = assets.get(path === '/' ? '/index.html' : path)
     if (asset && req.method === 'GET') {
       res.writeHead(200, { 'Content-Type': asset.type })
-      return res.end(asset.body)
+      res.end(asset.body)
+      return
     }
     res.setHeader('Content-Type', 'application/json')
     res.setHeader('Cache-Control', 'no-store')
@@ -47,6 +51,7 @@ export function server(store?: Store) {
       let body = ''
       req.setEncoding('utf8')
       for await (const chunk of req) {
+        if (typeof chunk !== 'string') throw new CommandError('Invalid request.')
         body += chunk
         check(body.length < 4096, 'Request too large.')
       }
@@ -67,13 +72,5 @@ export function server(store?: Store) {
         }),
       )
     }
-  })
-}
-
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const port = Number(process.env.PORT || 3000)
-  const host = process.env.HOST || '127.0.0.1'
-  server(storage(process.env.DATA_DIR || 'data')).listen(port, host, () =>
-    console.log('Outpost on http://' + host + ':' + port),
-  )
+  }
 }

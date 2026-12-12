@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto'
 import { advance, launch, newGame, view } from './game.js'
-import { duration } from './shared/rules.js'
-import type { Captain, Game, Snapshot } from './shared/types.js'
+import { duration } from '../shared/rules.js'
+import type { Captain, Game, Snapshot } from '../shared/types.js'
 
 export interface Room {
   code: string
@@ -57,7 +57,7 @@ function start(room: Room, now: number, bots: boolean) {
 
 function act(game: Game, me: number, action: string, data: Record<string, unknown>) {
   if (action === 'launch') {
-    const { from, to, crew, gift = false } = data
+    const { from, to, crew, gift = false, expectedOwner } = data
     check(
       typeof from === 'number' &&
         typeof to === 'number' &&
@@ -66,7 +66,7 @@ function act(game: Game, me: number, action: string, data: Record<string, unknow
       'Invalid order.',
     )
     check(
-      data.expectedOwner === undefined || data.expectedOwner === game.board[to]?.owner,
+      expectedOwner === undefined || expectedOwner === game.board[to]?.owner,
       'The island changed hands. Review your order.',
     )
     try {
@@ -108,8 +108,9 @@ export function lobby(store?: Store) {
       const expires = room.start === undefined ? room.created : room.start + room.minutes * 60000
       if (now > expires + 3600000) remove(key)
     }
-    let code = typeof data.code === 'string' ? data.code : ''
-    let token = data.token
+    const { code: requestedCode, name, practice, bots } = data
+    let code = typeof requestedCode === 'string' ? requestedCode : ''
+    let token = data['token']
     let room: Room
     if (action === 'create') {
       check(rooms.size < 200, 'Server full. Try again later.')
@@ -125,15 +126,15 @@ export function lobby(store?: Store) {
         code = randomBytes(3).toString('hex').toUpperCase()
       } while (rooms.has(code))
       room = { code, created: now, minutes, ms: (minutes * 60000) / duration, players: [], tokens: [] }
-      token = addCaptain(room, data.name)
-      if (data.practice === true) start(room, now, true)
+      token = addCaptain(room, name)
+      if (practice === true) start(room, now, true)
     } else {
       check(code, 'Missing room code.')
       const current = rooms.get(code)
       check(current, 'Room not found. Check your code or host a new game.')
       // Publish commands only after the snapshot is on disk. A failed write is safe to retry.
       room = action === 'poll' ? current : structuredClone(current)
-      if (action === 'join') token = addCaptain(room, data.name)
+      if (action === 'join') token = addCaptain(room, name)
     }
     check(typeof token === 'string', 'Missing seat.')
     const me = room.tokens.indexOf(token)
@@ -149,7 +150,7 @@ export function lobby(store?: Store) {
     }
     if (action === 'start') {
       check(me === 0, 'Only the host can start.')
-      start(room, now, data.bots === true)
+      start(room, now, bots === true)
     }
     const waiting = { code, token, me, minutes: room.minutes, ms: room.ms, players: room.players }
     let result: Snapshot = waiting

@@ -1,10 +1,11 @@
+import { requiredAt } from '../shared/requiredAt.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { lobby } from '../lobby.js'
-import { storage } from '../storage.js'
+import { lobby } from '../server/lobby.js'
+import { storage } from '../server/storage.js'
 import { duration } from '../shared/rules.js'
 
 function tick(state: object) {
@@ -12,7 +13,7 @@ function tick(state: object) {
   return state.tick
 }
 
-test('one host, at least two seats, no fixed player ceiling', () => {
+await test('one host, at least two seats, no fixed player ceiling', () => {
   const call = lobby()
   const host = call('create', { minutes: 43, name: 'Ada' }, 0)
   assert.throws(() => call('start', host, 0))
@@ -27,7 +28,7 @@ test('one host, at least two seats, no fixed player ceiling', () => {
   assert.throws(() => call('join', { code: host.code, name: 'Late' }, 0))
 })
 
-test('custom clocks scale every rule and end exactly at the requested time', () => {
+await test('custom clocks scale every rule and end exactly at the requested time', () => {
   for (const minutes of [1, 11, 60, 121, 1440, 4320]) {
     const call = lobby()
     const seat = call('create', { minutes, name: 'Ada', practice: true }, 100)
@@ -40,7 +41,7 @@ test('custom clocks scale every rule and end exactly at the requested time', () 
     assert.throws(() => lobby()('create', { minutes, name: 'Ada' }, 0))
 })
 
-test('private chat is delivered only to the two participants', () => {
+await test('private chat is delivered only to the two participants', () => {
   const call = lobby()
   const a = call('create', { minutes: 10, name: 'A' }, 0)
   const b = call('join', { code: a.code, name: 'B' }, 0)
@@ -49,14 +50,14 @@ test('private chat is delivered only to the two participants', () => {
   call('chat', { ...a, to: 1, text: 'Hello' }, 0)
   const inbox = call('poll', b, 0)
   assert.ok('messages' in inbox)
-  assert.equal(inbox.messages[0].text, 'Hello')
+  assert.equal(requiredAt(inbox.messages, 0).text, 'Hello')
   const other = call('poll', c, 0)
   assert.ok('messages' in other)
   assert.deepEqual(other.messages, [])
   assert.throws(() => call('poll', { code: a.code }, 0))
 })
 
-test('a restart restores seats and orders and catches up to the clock', (t) => {
+await test('a restart restores seats and orders and catches up to the clock', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'outpost-'))
   t.after(() => rmSync(dir, { recursive: true }))
   const call = lobby(storage(dir))
@@ -67,14 +68,14 @@ test('a restart restores seats and orders and catches up to the clock', (t) => {
   const restored = lobby(storage(dir))
   const state = restored('poll', b, 300000)
   assert.ok('tick' in state)
-  assert.equal(state.players[0].score, 1)
+  assert.equal(requiredAt(state.players, 0).score, 1)
   assert.equal(state.me, 1)
   assert.deepEqual(state, call('poll', b, 300000))
   assert.throws(() => restored('poll', b, 7200001))
   assert.deepEqual(storage(dir).load(), [])
 })
 
-test('a failed save does not leave an unacknowledged order in memory', () => {
+await test('a failed save does not leave an unacknowledged order in memory', () => {
   let offline = false
   const call = lobby({
     load: () => [],

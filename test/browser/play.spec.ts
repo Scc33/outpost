@@ -31,20 +31,25 @@ test('drag previews an order, Escape cancels, and confirmation launches once', a
 test('zoom anchors the cursor, panning moves the map, and fit resets it', async ({ page }) => {
   await practice(page)
   const port = page.locator('[data-base="0"]')
-  const box = (await port.boundingBox())!
+  async function portBox() {
+    const bounds = await port.boundingBox()
+    if (!bounds) throw new Error('Expected a visible port')
+    return bounds
+  }
+  const box = await portBox()
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.wheel(0, -100)
   await expect
     .poll(async () => page.locator('.world').evaluate((el) => el.clientWidth))
     .toBeGreaterThan(1000)
-  expect(Math.abs((await port.boundingBox())!.x - box.x)).toBeLessThan(2)
+  expect(Math.abs((await portBox()).x - box.x)).toBeLessThan(2)
   await page.mouse.move(440, 320)
   await page.mouse.down()
   await page.mouse.move(530, 360, { steps: 6 })
   await page.mouse.up()
-  await expect.poll(async () => (await port.boundingBox())!.x).toBeGreaterThan(box.x + 30)
+  await expect.poll(async () => (await portBox()).x).toBeGreaterThan(box.x + 30)
   await page.keyboard.press('f')
-  await expect.poll(async () => (await port.boundingBox())!.x).toBeCloseTo(box.x, 0)
+  await expect.poll(async () => (await portBox()).x).toBeCloseTo(box.x, 0)
 })
 
 test('join by invitation, start a custom match and send a direct message', async ({ page, browser }) => {

@@ -63,20 +63,35 @@ npm run check
 npm run serve
 ```
 
-`npm run check` typechecks the client and server, runs ESLint and the deterministic tests, and builds the game. After that, run `npx playwright install chromium` once and `npm run test:e2e` for browser checks. They start an isolated in-memory server on port 4175. To test with a local Chrome installation instead, use `PW_CHANNEL=chrome npm run test:e2e`. CI runs both suites on pushes and pull requests.
+Run `npm run check` before opening a pull request. It typechecks the client, server and tests, runs lint and formatting checks, executes the Node tests and builds the game. The production TypeScript build only emits server and shared code. Vite bundles the client into `dist/web`.
 
-For UI work, keep the game server running on port 3000 and start `npm run dev` in another terminal. Vite proxies the local API and reloads the React client when you edit it. Restart with `npm start` after editing server or shared rules. Keep game rules deterministic and time conversions at the server boundary.
+After a build, install Chromium once with `npx playwright install chromium` and run `npm run test:e2e`. To use local Chrome, run `PW_CHANNEL=chrome npm run test:e2e`. Browser tests use an isolated in-memory server on port 4175. CI runs both suites on pushes and pull requests.
 
-| File                                     | Responsibility                                          |
-| ---------------------------------------- | ------------------------------------------------------- |
-| `shared/rules.ts`                        | Shared map generation and timing constants              |
-| `game.ts`                                | Orders, simulation, bots, scoring and per-player views  |
-| `server.ts`, `lobby.ts`                  | HTTP, room membership, chat and the authoritative clock |
-| `storage.ts`                             | One JSON snapshot per room, replaced on player commands |
-| `client/main.tsx`, `client/session.ts`   | Menus, polling, controls, sound and messages            |
-| `client/Map.tsx`, `client/terrain.ts`    | Pan, zoom, route selection and procedural relief chart  |
-| `shared/arrival.ts`, `client/Orders.tsx` | Arrival rules, visible estimates and order controls     |
-| `test/`                                  | Node tests using simulated time                         |
+For UI work, keep the game server running on port 3000 and start `npm run dev` in another terminal. Vite proxies the local API and reloads the React client when you edit it. Restart with `npm start` after editing server or shared rules.
+
+### Where code belongs
+
+| Directory                      | Responsibility                                                                                         |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `server/`                      | Process startup in `index.ts`, HTTP in `http.ts`, rooms and clock in `lobby.ts`, saves in `storage.ts` |
+| `server/game.ts`               | Authoritative orders, simulation, bots, scoring and per-player visibility                              |
+| `shared/`                      | Protocol types, map generation, timing constants, arrival calculations and route planning              |
+| `client/`                      | App entry point, session polling and response validation                                               |
+| `client/home/`                 | Home screen, practice setup, invitations and lobby                                                     |
+| `client/map/`                  | Map rendering, terrain, camera and input gestures                                                      |
+| `client/match/`                | Match screen, orders, route previews, scores, log and chat                                             |
+| `client/ui/`, `client/styles/` | Reusable UI and CSS, loaded in cascade order by `client/style.css`                                     |
+| `test/`, `test/browser/`       | Node tests with simulated time and Playwright browser tests                                            |
+
+### Contribution rules
+
+- Keep the simulation deterministic. Convert wall time into pulses in the lobby. Put calculations used by both previews and the simulation in `shared/` and test that they agree.
+- The client and server can each import shared modules. ESLint blocks direct imports between them, imports from either app into shared code and production imports from tests.
+- Keep each TypeScript, JavaScript, CSS and HTML file at **250 lines or fewer**, including comments and blank lines. This includes tests and tooling. Split by responsibility as files grow. The limit lives in `scripts/check-lines.mjs`.
+- Run `npm run typecheck` and `npm run lint` for quick feedback. Check indexed reads, narrow unknown input and handle promises explicitly. Lint warnings fail the build checks.
+- Run `npm run format` to apply Prettier. Add rule and protocol tests as `test/*.test.ts` and interaction tests as `test/browser/*.spec.ts`.
+
+### Saved games
 
 The default save directory is `./data`. On restart, the first request advances the saved game to the current time, including downtime. Waiting rooms expire an hour after creation. Finished games expire one hour after the last bell. Cleanup runs on API requests. The current tab keeps its seat on refresh, and the browser remembers the most recent room for **Resume**. Starting another game replaces that shortcut. There is no cross-device account recovery or save migration yet.
 

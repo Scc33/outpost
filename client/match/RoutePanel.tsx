@@ -1,7 +1,9 @@
+import { requiredAt } from '../../shared/requiredAt'
 import { ArrowRight, ChevronLeft } from 'lucide-react'
-import { time } from './session'
-import { color, travel } from '../shared/rules'
-import type { Island, Playing } from '../shared/types'
+import { time } from '../session'
+import { color } from '../ui/color'
+import { travel } from '../../shared/rules'
+import type { Island, Playing } from '../../shared/types'
 
 interface Props {
   state: Playing
@@ -14,8 +16,9 @@ interface Props {
 }
 
 export function RoutePanel({ state, islands, goal, path, cancel, focus, route }: Props) {
-  const { owner, crew } = state.board[goal]
-  const place = islands[goal]
+  const { owner, crew } = requiredAt(state.board, goal)
+  const place = requiredAt(islands, goal)
+  const [origin, next] = path
   return (
     <section className="planner">
       <button className="link" onClick={cancel}>
@@ -37,16 +40,16 @@ export function RoutePanel({ state, islands, goal, path, cancel, focus, route }:
           <div className="destinations">
             {path.map((id, index) => (
               <button key={id} onClick={() => focus(id)}>
-                <span style={{ color: color(state.board[id].owner) }}>{index + 1}</span>
-                {islands[id].name}
-                <b>{state.board[id].crew ?? '?'} crew</b>
+                <span style={{ color: color(requiredAt(state.board, id).owner) }}>{index + 1}</span>
+                {requiredAt(islands, id).name}
+                <b>{requiredAt(state.board, id).crew ?? '?'} crew</b>
               </button>
             ))}
           </div>
-          {path.length >= 2 ? (
+          {origin !== undefined && next !== undefined ? (
             <>
               <p className="tip">Flight time only. Secure each stop before sending the next crew.</p>
-              <button className="primary" onClick={() => route(path[0], path[1])}>
+              <button className="primary" onClick={() => route(origin, next)}>
                 Preview first flight
                 <ArrowRight />
               </button>

@@ -1,6 +1,7 @@
-import { resolve } from './shared/arrival.js'
-import type { Captain, Game, Order, View, Flight } from './shared/types.js'
-import { bell, duration, chart, travel } from './shared/rules.js'
+import { requiredAt } from '../shared/requiredAt.js'
+import { resolve } from '../shared/arrival.js'
+import type { Captain, Game, Order, View, Flight } from '../shared/types.js'
+import { bell, duration, chart, travel } from '../shared/rules.js'
 
 export function newGame(players: Captain[]): Game {
   const islands = chart(players.length)
@@ -24,8 +25,8 @@ export function newGame(players: Captain[]): Game {
 export function connected(game: Game, player: number) {
   const network = new Set([player])
   for (const id of network) {
-    for (const next of game.islands[id].links) {
-      if (game.board[next].owner === player) network.add(next)
+    for (const next of requiredAt(game.islands, id).links) {
+      if (requiredAt(game.board, next).owner === player) network.add(next)
     }
   }
   return [...network]
@@ -37,19 +38,19 @@ export function launch(game: Game, player: number, { from, to, crew, gift = fals
     game.tick + travel > duration ||
     !Number.isInteger(from) ||
     origin?.owner !== player ||
-    !game.islands[from].links.includes(to) ||
+    !game.islands[from]?.links.includes(to) ||
     !Number.isInteger(crew) ||
     crew < 1 ||
     crew >= origin.crew
   ) {
     throw new Error('Choose a linked island and leave at least one crew behind.')
   }
-  const target = game.board[to].owner
-  if (game.islands[to].type === 'Port' && target !== player)
+  const target = requiredAt(game.board, to).owner
+  if (requiredAt(game.islands, to).type === 'Port' && target !== player)
     throw new Error('Other ports are protected.')
   if (gift && (target < 0 || target === player)) throw new Error('Choose a rival island for a gift.')
   // Gifts permanently change allegiance on launch, even if the island falls.
-  game.board[from].crew -= crew
+  origin.crew -= crew
   game.flights.push({
     from,
     to,
@@ -75,13 +76,16 @@ function arrive(game: Game) {
     return false
   })
   for (const [id, flights] of arrivals) {
-    const next = resolve(game.board[id], flights)
+    const previous = requiredAt(game.board, id)
+    const next = resolve(previous, flights)
     const { owner } = next
-    if (game.board[id].owner !== owner) {
-      const name = game.islands[id].name
+    if (previous.owner !== owner) {
+      const name = requiredAt(game.islands, id).name
       announce(
         game,
-        owner === -1 ? name + ' fell silent.' : game.players[owner].name + ' took ' + name + '.',
+        owner === -1
+          ? name + ' fell silent.'
+          : requiredAt(game.players, owner).name + ' took ' + name + '.',
       )
     }
     game.board[id] = next
@@ -90,7 +94,8 @@ function arrive(game: Game) {
 
 function visible(game: Game, player: number, id: number) {
   return (
-    game.board[id].owner === player || game.islands[id].links.some((i) => game.board[i].owner === player)
+    requiredAt(game.board, id).owner === player ||
+    requiredAt(game.islands, id).links.some((i) => requiredAt(game.board, i).owner === player)
   )
 }
 
@@ -99,21 +104,23 @@ function playBot(game: Game, player: number) {
   const moves = []
   for (const [from, source] of game.board.entries()) {
     if (source.owner !== player || source.crew < 5) continue
-    for (const to of game.islands[from].links) {
-      if (game.islands[to].type === 'Port') continue
-      const target = game.board[to]
+    const origin = requiredAt(game.islands, from)
+    for (const to of origin.links) {
+      const destination = requiredAt(game.islands, to)
+      if (destination.type === 'Port') continue
+      const target = requiredAt(game.board, to)
       const ally = target.owner === player
-      if (ally && (game.islands[from].points || target.crew > 16)) continue
+      if (ally && (origin.points || target.crew > 16)) continue
       const crew = Math.ceil(source.crew * 0.65)
       if (!ally && (crew <= target.crew || game.flights.some((f) => f.owner === player && f.to === to)))
         continue
-      const priority = (ally ? 0 : 20) + game.islands[to].points * 4 - target.crew + crew
+      const priority = (ally ? 0 : 20) + destination.points * 4 - target.crew + crew
       moves.push({ from, to, crew, priority })
     }
   }
   if (moves.length) {
     moves.sort((a, b) => b.priority - a.priority)
-    launch(game, player, moves[(game.tick + player) % Math.min(2, moves.length)])
+    launch(game, player, requiredAt(moves, (game.tick + player) % Math.min(2, moves.length)))
   }
 }
 
@@ -121,12 +128,12 @@ export function advance(game: Game, until: number) {
   while (game.tick < Math.min(until, duration)) {
     game.tick++
     game.board.forEach((base, id) => {
-      if (base.owner >= 0 && game.tick % game.islands[id].growth === 0) base.crew++
+      if (base.owner >= 0 && game.tick % requiredAt(game.islands, id).growth === 0) base.crew++
     })
     arrive(game)
     if (game.tick % bell === 0) {
       const points = game.players.map((p, i) => {
-        const gain = connected(game, i).reduce((sum, id) => sum + game.islands[id].points, 0)
+        const gain = connected(game, i).reduce((sum, id) => sum + requiredAt(game.islands, id).points, 0)
         p.score += gain
         return p.name + ' +' + gain
       })

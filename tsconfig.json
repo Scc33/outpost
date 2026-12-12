@@ -2,14 +2,25 @@
   "compilerOptions": {
     "target": "ES2023",
     "module": "NodeNext",
+    "types": ["node"],
     "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
+    "forceConsistentCasingInFileNames": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+    "noEmit": true,
     "noEmitOnError": true,
-    "outDir": "dist",
     "rootDir": ".",
     "skipLibCheck": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["*.ts", "test", "shared"]
+  "include": ["*.ts", "server", "test", "shared"]
 }

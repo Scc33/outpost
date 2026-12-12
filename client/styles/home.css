@@ -1,0 +1,136 @@
+.intro {
+  margin: 60px 0 60px 8vw;
+}
+.kicker,
+.section-label,
+.map-readout {
+  font: 12px var(--mono);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.kicker i {
+  width: 32px;
+  height: 2px;
+  background: currentColor;
+}
+h1,
+.logo {
+  font-family: Barlow, sans-serif;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+h1 {
+  font-size: clamp(78px, 8vw, 148px);
+  letter-spacing: 0.008em;
+  line-height: 1.04;
+  margin: 15px 0 12px;
+  gap: 0.14em;
+}
+.mark {
+  color: var(--gold);
+  width: 0.79em;
+  height: 0.84em;
+}
+.intro > p {
+  font-size: clamp(15px, 1.24vw, 21px);
+  color: #c0cdd2;
+}
+.choices {
+  display: grid;
+  gap: 12px;
+  margin-top: clamp(34px, 6vh, 66px);
+  width: clamp(300px, 25vw, 435px);
+}
+.choices button {
+  padding: 0 22px;
+  min-height: clamp(55px, 7.3vh, 72px);
+  gap: 16px;
+  justify-content: start;
+  font-size: 17px;
+}
+.choices button:not(.primary),
+.tools button {
+  background-color: #19272eda;
+  backdrop-filter: blur(10px);
+}
+.choices button:not(.primary):hover,
+.tools button:hover {
+  background: #263843;
+}
+.choices button svg {
+  width: 21px;
+  height: 21px;
+}
+.choices button svg:last-child {
+  margin-left: auto;
+  width: 18px;
+}
+.choices .resume {
+  color: var(--gold);
+}
+.home + .tools {
+  position: absolute;
+  top: 28px;
+  right: 3vw;
+}
+.tools button {
+  font-size: 14px;
+  min-height: 42px;
+}
+dialog {
+  width: min(430px, 94vw);
+  max-height: 90svh;
+  padding: 26px;
+  border: 1px solid #3b4a53;
+  border-radius: 13px;
+  background: var(--panel);
+  color: var(--paper);
+  box-shadow: 0 18px 60px #0007;
+}
+dialog::backdrop {
+  background: #03090ec4;
+  backdrop-filter: blur(4px);
+}
+dialog header {
+  margin-bottom: 24px;
+}
+h2 {
+  font-size: 23px;
+  letter-spacing: -0.04em;
+}
+dialog .icon {
+  background: none;
+  border: 0;
+}
+.guide {
+  font-size: 14px;
+}
+.guide h3 {
+  margin: 22px 0 6px;
+  color: var(--gold);
+}
+.guide p + p {
+  margin-top: 9px;
+}
+.code {
+  font: 30px var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+.roster {
+  max-height: 30svh;
+  overflow: auto;
+  display: grid;
+  gap: 10px;
+}
+.offline {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 12px 18px;
+  border-radius: 7px;
+  background: #6e382b;
+  z-index: 10;
+}

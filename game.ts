@@ -1,6 +1,7 @@
-import { bell, duration, chart, travel } from './public/rules.js'
+import type { Captain, Game, Order, View } from './shared/types.js'
+import { bell, duration, chart, travel } from './shared/rules.js'
 
-export function newGame(players) {
+export function newGame(players: Captain[]): Game {
   const islands = chart(players.length)
   const board = islands.map(({ type }, i) => {
     const owner = i
@@ -19,7 +20,7 @@ export function newGame(players) {
 }
 
 // Only beacons with an unbroken chain back to port can ring.
-export function connected(game, player) {
+export function connected(game: Game, player: number) {
   const network = new Set([player])
   for (const id of network) {
     for (const next of game.islands[id].links) {
@@ -29,7 +30,7 @@ export function connected(game, player) {
   return [...network]
 }
 
-export function launch(game, player, { from, to, crew, gift = false }) {
+export function launch(game: Game, player: number, { from, to, crew, gift = false }: Order) {
   const origin = game.board[from]
   if (
     game.tick + travel > duration ||
@@ -58,20 +59,20 @@ export function launch(game, player, { from, to, crew, gift = false }) {
   })
 }
 
-function announce(game, text) {
+function announce(game: Game, text: string) {
   game.news.unshift({ tick: game.tick, text })
   game.news.length = Math.min(game.news.length, 40)
 }
 
-function arrive(game) {
-  const arrivals = new Map()
+function arrive(game: Game) {
+  const arrivals = new Map<number, Map<number, number>>()
   game.flights = game.flights.filter((f) => {
     if (f.arrival > game.tick) return true
     if (!arrivals.has(f.to)) {
       const { owner, crew } = game.board[f.to]
       arrivals.set(f.to, new Map([[owner, crew]]))
     }
-    const teams = arrivals.get(f.to)
+    const teams = arrivals.get(f.to)!
     teams.set(f.owner, (teams.get(f.owner) ?? 0) + f.crew)
     return false
   })
@@ -89,14 +90,14 @@ function arrive(game) {
   }
 }
 
-function visible(game, player, id) {
+function visible(game: Game, player: number, id: number) {
   return (
     game.board[id].owner === player || game.islands[id].links.some((i) => game.board[i].owner === player)
   )
 }
 
 // Rotate between promising routes. Bots have the same sight and travel limits.
-function playBot(game, player) {
+function playBot(game: Game, player: number) {
   const moves = []
   for (const [from, source] of game.board.entries()) {
     if (source.owner !== player || source.crew < 5) continue
@@ -118,7 +119,7 @@ function playBot(game, player) {
   }
 }
 
-export function advance(game, until) {
+export function advance(game: Game, until: number) {
   while (game.tick < Math.min(until, duration)) {
     game.tick++
     game.board.forEach((base, id) => {
@@ -140,7 +141,7 @@ export function advance(game, until) {
   }
 }
 
-export function view(game, me) {
+export function view(game: Game, me: number): View {
   const seen = game.islands.map((_, i) => visible(game, me, i) || game.tick === duration)
   return {
     tick: game.tick,

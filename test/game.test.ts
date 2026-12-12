@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { newGame, launch, advance, connected, view } from '../game.js'
-import { chart, duration, travel, bell } from '../public/rules.js'
+import { chart, duration, travel, bell } from '../shared/rules.js'
 
 const players = [{ name: 'Ada' }, { name: 'Bo' }]
 test('a symmetric map for two through large rooms', () => {
@@ -42,7 +42,7 @@ test('orders require ownership, a route, integer crew and a reserve', () => {
 })
 
 test('simultaneous arrivals are independent of submission order, including ties', () => {
-  function battle(order, forces) {
+  function battle(order: number[], forces: number[]) {
     const game = newGame(players)
     for (const i of order) launch(game, i, { from: i, to: 2, crew: forces[i] })
     advance(game, travel)

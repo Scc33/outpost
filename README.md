@@ -4,9 +4,10 @@ A real-time strategy game for two or more captains. Connect floating islands, ma
 
 ## Start a game
 
-Use Node.js 22 or later. There are no dependencies to install and no build step.
+Use Node.js 22.14 or later. Install the build and test tools with npm.
 
 ```sh
+npm ci
 npm start
 ```
 
@@ -46,18 +47,18 @@ The map has one port, one mill and one shared border light per captain, plus Sky
 ## Development
 
 ```sh
-npm test
-node --watch server.js
+npm run check
+npm run serve
 ```
 
-Restart the server after changing static files. It reads them once at startup. Keep game rules deterministic and time conversions at the server boundary.
+Run `npm start` to rebuild after editing source files. It reads them once at startup. Keep game rules deterministic and time conversions at the server boundary.
 
 | File                             | Responsibility                                          |
 | -------------------------------- | ------------------------------------------------------- |
-| `public/rules.js`                | Shared map generation and timing constants              |
-| `game.js`                        | Orders, simulation, bots, scoring and per-player views  |
-| `server.js`                      | HTTP, room membership, chat and the authoritative clock |
-| `storage.js`                     | One JSON snapshot per room, replaced on player commands |
+| `shared/rules.ts`                | Shared map generation and timing constants              |
+| `game.ts`                        | Orders, simulation, bots, scoring and per-player views  |
+| `server.ts`, `lobby.ts`          | HTTP, room membership, chat and the authoritative clock |
+| `storage.ts`                     | One JSON snapshot per room, replaced on player commands |
 | `public/app.js`                  | Menus, polling, controls, sound and messages            |
 | `public/map.js`, `public/art.js` | Map interaction and original pixel art                  |
 | `test/`                          | Node tests using simulated time                         |

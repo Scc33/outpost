@@ -1,8 +1,9 @@
+import type { Island } from './types.js'
 // Each match has the same 720 pulses. Only the server converts real time.
 export const bell = 60
 export const duration = bell * 12
 export const travel = 10
-export function color(id) {
+export function color(id: number) {
   if (id < 0) return '#fff4d3'
   return (
     ['#61c4ff', '#ff8175', '#a9df64', '#cb9aff'][id] ?? 'hsl(' + ((id * 137.508) % 360) + ' 85% 73%)'
@@ -11,9 +12,16 @@ export function color(id) {
 
 // Each captain has a port, a mill and a shared border with each neighbour.
 // The first n ids are ports. The spire is always last.
-export function chart(n) {
-  const islands = []
-  function island(name, angle, radius, type, points, growth) {
+export function chart(n: number) {
+  const islands: Island[] = []
+  function island(
+    name: string,
+    angle: number,
+    radius: number,
+    type: Island['type'],
+    points: number,
+    growth: number,
+  ) {
     const x = 50 + radius * Math.cos(angle)
     const y = 50 + radius * Math.sin(angle)
     islands.push({ name, x, y, type, points, growth, links: [] })
@@ -25,7 +33,7 @@ export function chart(n) {
   for (let i = 0; i < n; i++) island('Mill ' + (i + 1), step * i - Math.PI * 0.75, 22, 'Mill', 0, 6)
   island('Skyspire', 0, 0, 'Beacon', 2, 12)
 
-  function link(a, b) {
+  function link(a: number, b: number) {
     islands[a].links.push(b)
     islands[b].links.push(a)
   }

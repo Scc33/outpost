@@ -1,16 +1,17 @@
+import type { Room, Store } from './lobby.js'
 // Save only on player commands. Replaying elapsed pulses recovers the rest.
 import { mkdirSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-export function storage(directory) {
+export function storage(directory: string): Store {
   mkdirSync(directory, { recursive: true, mode: 0o700 })
-  const file = (code) => join(directory, code + '.json')
+  const file = (code: string) => join(directory, code + '.json')
   return {
     load() {
       return readdirSync(directory)
         .filter((name) => /^[A-F0-9]{6}\.json$/.test(name))
         .map((name) => {
-          const room = JSON.parse(readFileSync(join(directory, name), 'utf8'))
+          const room = JSON.parse(readFileSync(join(directory, name), 'utf8')) as Room
           return [room.code, room]
         })
     },

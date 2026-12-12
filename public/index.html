@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#142641" />
+    <title>Outpost · Sky Islands</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="airship" aria-hidden="true"></canvas>
+    <button id="sound" class="small" aria-label="Toggle sound"></button>
+    <main id="home">
+      <section class="menu">
+        <h1><canvas id="title" aria-label="Outpost">Outpost</canvas></h1>
+        <div class="tagline">Real-time sky strategy</div>
+        <div class="actions">
+          <button class="gold" data-action="host"><i data-icon="plus"></i>Host game</button>
+          <button class="cream" data-action="join"><i data-icon="group"></i>Join game</button>
+          <button data-action="practice"><i data-icon="bot"></i>Solo practice</button>
+        </div>
+        <button id="resume" class="small" data-action="resume" hidden></button>
+        <button class="manual" data-action="help"><i data-icon="book"></i>How to play</button>
+      </section>
+    </main>
+    <main id="game" hidden>
+      <header>
+        <button class="small" data-action="exit" aria-label="Leave"><i data-icon="back"></i></button>
+        <strong id="mode"></strong>
+        <span id="clock"></span>
+        <button class="small" data-action="help" aria-label="How to play">
+          <i data-icon="book"></i>
+        </button>
+      </header>
+      <div class="arena">
+        <section id="map" aria-label="Sky islands">
+          <div id="world">
+            <svg id="lanes" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+            <div id="bases"></div>
+            <div id="flights"></div>
+          </div>
+        </section>
+        <aside>
+          <div id="scores"></div>
+          <select id="jump" aria-label="Find island" hidden></select>
+          <div id="orders"></div>
+          <nav>
+            <button class="small" data-action="center">My port</button>
+            <button data-action="news" class="small">Log</button>
+            <button data-action="chat" class="small">Chat</button>
+          </nav>
+          <div id="feed"></div>
+          <form id="message" hidden>
+            <select aria-label="Recipient" name="to"></select>
+            <div class="row">
+              <input
+                name="text"
+                maxlength="200"
+                autocomplete="off"
+                placeholder="Write a message"
+                required
+              /><button class="small gold">Send</button>
+            </div>
+          </form>
+        </aside>
+      </div>
+    </main>
+    <dialog id="modal"></dialog>
+    <div id="toast" role="status"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

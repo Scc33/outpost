@@ -749,7 +749,11 @@ aside p {
   line-height: 1.55;
   margin-top: 10px;
 }
-.dispatch h2 {
+.planner .primary {
+  margin-top: 16px;
+}
+.dispatch h2,
+.planner h2 {
   margin: 10px 0 0;
 }
 .mono {
@@ -781,7 +785,8 @@ aside p {
 .estimate p {
   font-size: 12px;
 }
-.dispatch .primary {
+.dispatch .primary,
+.planner .primary {
   width: 100%;
   height: 46px;
 }

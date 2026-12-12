@@ -88,3 +88,13 @@ test('phone controls allow tap selection and dispatch from the route list', asyn
     await page.close()
   }
 })
+
+test('a distant island opens a route with an explicit first order', async ({ page }) => {
+  await practice(page)
+  await page.locator('[data-base="12"]').click()
+  await expect(page.locator('.planner')).toContainText('Crew hidden')
+  await expect(page.locator('.routes .focus')).toHaveCount(2)
+  await page.getByText('Preview first flight').click()
+  await expect(page.locator('.dispatch h2')).toHaveText('Mill 1')
+  await expect(page.locator('.flight')).toHaveCount(0)
+})

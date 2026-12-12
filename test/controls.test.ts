@@ -51,3 +51,15 @@ test('zoom and pan preserve the cursor position in world space', () => {
   assert.deepEqual(moved, { x: 75, y: 25, zoom: 2 })
   assert.deepEqual(transform(zoomed, size, anchor, anchor, 1), overview)
 })
+
+import { routeTo } from '../shared/routes.js'
+test('planning starts at the closest friendly island and never crosses enemy ports', () => {
+  const game = newGame([{ name: 'A' }, { name: 'B' }, { name: 'C' }, { name: 'D' }])
+  const plan = (to: number) => routeTo(game.islands, game.board, 0, 0, to)
+  assert.deepEqual(plan(12), [0, 8, 12])
+  assert.deepEqual(plan(1), [])
+  assert.deepEqual(plan(9), [0, 4, 9])
+  game.board[8].owner = 0
+  assert.deepEqual(plan(12), [8, 12])
+  assert.deepEqual(plan(4), [0, 4])
+})

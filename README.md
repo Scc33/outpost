@@ -34,7 +34,7 @@ This is a single-process prototype for trusted groups. Before exposing it public
 
 ## Map controls
 
-Click a linked island, drag from one of your own islands, or use the destination list. Check the estimate before confirming. It includes visible arrivals and recruitment, so hidden flights or new orders can still surprise you.
+Click a linked island, drag from one of your own islands, or use the destination list. Select a distant island to see the shortest route from your holdings and preview the first leg. Each leg needs a separate order. Check the estimate before confirming. It includes visible arrivals and recruitment, so hidden flights or new orders can still surprise you.
 
 | Action          | Control                                      |
 | --------------- | -------------------------------------------- |

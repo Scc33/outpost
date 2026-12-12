@@ -53,6 +53,7 @@ interface MapProps {
   state: Playing
   source: number
   target: number | null
+  path: number[]
   choose: (id: number) => void
   route: (from: number, to: number) => void
   camera: Camera
@@ -212,8 +213,14 @@ export function MapBoard(props: MapProps) {
   for (const [i, a] of islands.entries())
     for (const j of a.links) {
       if (i > j) continue
-      const active = (selected === i || selected === j) && !(a.type === 'Port' && i !== state.me)
+      const active =
+        (drag || !props.path.length) &&
+        (selected === i || selected === j) &&
+        !(a.type === 'Port' && i !== state.me)
       const focus = active && (i === dest || j === dest)
+      const planned = props.path.some(
+        (id, k) => (id === i && props.path[k + 1] === j) || (id === j && props.path[k + 1] === i),
+      )
       const both = state.board[i].owner === state.me && state.board[j].owner === state.me
       lines.push(
         <line
@@ -222,7 +229,7 @@ export function MapBoard(props: MapProps) {
           y1={a.y}
           x2={islands[j].x}
           y2={islands[j].y}
-          className={focus ? 'focus' : active ? 'available' : both ? 'connected' : ''}
+          className={focus || planned ? 'focus' : active ? 'available' : both ? 'connected' : ''}
         />,
       )
     }

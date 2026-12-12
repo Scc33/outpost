@@ -98,8 +98,8 @@ export function Guide({ close }: { close: () => void }) {
         </p>
         <h3>Read the chart</h3>
         <p>
-          A question mark means crew numbers are hidden. You see nearby islands and flights between
-          visible endpoints. An unseen flight can change the result.
+          Select a distant island to plan a route. A question mark means crew numbers are hidden. You see
+          nearby islands and flights between visible endpoints. An unseen flight can change the result.
         </p>
         <p>
           Simultaneous arrivals combine by team. The largest team keeps its lead over second place. Ties

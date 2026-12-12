@@ -4,6 +4,8 @@ import type { Playing, Island } from '../shared/types'
 import { bell, chart, color, duration } from '../shared/rules'
 import { frame, overview } from '../shared/camera'
 import { MapBoard } from './Map'
+import { RoutePanel } from './RoutePanel'
+import { routeTo } from '../shared/routes'
 import { Orders } from './Orders'
 import { chime, Dialog, Mark } from './Brand'
 import { time, exit, type Session } from './session'
@@ -142,6 +144,11 @@ export function Match({
   const islands = useMemo(() => chart(players.length), [players.length])
   const [selection, setSelection] = useState<{ from: number; to: number | null }>({ from: me, to: null })
   const { from, to } = board[selection.from].owner === me ? selection : { from: me, to: null }
+  const [goal, setGoal] = useState<number | null>(null)
+  const path = useMemo(
+    () => (goal === null ? [] : routeTo(islands, board, me, from, goal)),
+    [islands, board, me, from, goal],
+  )
   const [leaving, setLeaving] = useState(false)
   const [camera, setCamera] = useState(() =>
     players.length > 7 ? frame(islands[me], players.length / 5) : overview,
@@ -164,6 +171,7 @@ export function Match({
   const active = state.flights.filter((f) => f.sender === me || board[f.to].owner === me)
   const practice = players.filter((p) => !p.bot).length === 1
   function select(id: number) {
+    setGoal(null)
     setSelection({ from: id, to: null })
     setError('')
   }
@@ -176,10 +184,12 @@ export function Match({
   }
   function route(origin: number, id: number) {
     if (!islands[origin].links.includes(id) || (islands[id].type === 'Port' && id !== me)) {
-      setError('Choose a linked destination. Rival ports are protected.')
+      select(origin)
+      setGoal(id)
       return
     }
     setError('')
+    setGoal(null)
     setSelection({ from: origin, to: id })
   }
   function fromList(id: number) {
@@ -227,7 +237,8 @@ export function Match({
             islands,
             state,
             source: from,
-            target: to,
+            target: goal ?? to,
+            path,
             choose,
             route,
             camera,
@@ -243,18 +254,22 @@ export function Match({
               <X />
             </button>
           )}
-          <Orders
-            {...{
-              state,
-              session,
-              islands,
-              from,
-              to,
-              select: fromList,
-              cancel: () => select(from),
-              switchTo: select,
-            }}
-          />
+          {goal !== null && state.tick < duration ? (
+            <RoutePanel {...{ state, islands, goal, path, focus, route, cancel: () => select(from) }} />
+          ) : (
+            <Orders
+              {...{
+                state,
+                session,
+                islands,
+                from,
+                to,
+                select: fromList,
+                cancel: () => select(from),
+                switchTo: select,
+              }}
+            />
+          )}
           {!!active.length && (
             <div className="inflight">
               {active.map((f, i) => (

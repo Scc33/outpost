@@ -4,9 +4,9 @@ export const bell = 60
 export const duration = bell * 12
 export const travel = 10
 export function color(id: number) {
-  if (id < 0) return '#fff4d3'
+  if (id < 0) return '#c8d7dc'
   return (
-    ['#61c4ff', '#ff8175', '#a9df64', '#cb9aff'][id] ?? 'hsl(' + ((id * 137.508) % 360) + ' 85% 73%)'
+    ['#ffb856', '#69cef8', '#ff7975', '#77ddbb'][id] ?? 'hsl(' + ((id * 137.508) % 360) + ' 85% 73%)'
   )
 }
 

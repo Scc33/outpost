@@ -69,6 +69,6 @@ export interface Commands {
   start: { bots: boolean }
   poll: Record<string, never>
   leave: Record<string, never>
-  launch: Order
+  launch: Order & { expectedOwner: number }
   chat: Omit<Message, 'from'>
 }

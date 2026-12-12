@@ -1,4 +1,5 @@
-import type { Captain, Game, Order, View } from './shared/types.js'
+import { resolve } from './shared/arrival.js'
+import type { Captain, Game, Order, View, Flight } from './shared/types.js'
 import { bell, duration, chart, travel } from './shared/rules.js'
 
 export function newGame(players: Captain[]): Game {
@@ -65,20 +66,17 @@ function announce(game: Game, text: string) {
 }
 
 function arrive(game: Game) {
-  const arrivals = new Map<number, Map<number, number>>()
+  const arrivals = new Map<number, Flight[]>()
   game.flights = game.flights.filter((f) => {
     if (f.arrival > game.tick) return true
-    if (!arrivals.has(f.to)) {
-      const { owner, crew } = game.board[f.to]
-      arrivals.set(f.to, new Map([[owner, crew]]))
-    }
-    const teams = arrivals.get(f.to)!
-    teams.set(f.owner, (teams.get(f.owner) ?? 0) + f.crew)
+    const group = arrivals.get(f.to) ?? []
+    group.push(f)
+    arrivals.set(f.to, group)
     return false
   })
-  for (const [id, teams] of arrivals) {
-    const [[leader, first], [, second] = [-1, 0]] = [...teams].sort((a, b) => b[1] - a[1])
-    const owner = first === second ? -1 : leader
+  for (const [id, flights] of arrivals) {
+    const next = resolve(game.board[id], flights)
+    const { owner } = next
     if (game.board[id].owner !== owner) {
       const name = game.islands[id].name
       announce(
@@ -86,7 +84,7 @@ function arrive(game: Game) {
         owner === -1 ? name + ' fell silent.' : game.players[owner].name + ' took ' + name + '.',
       )
     }
-    game.board[id] = { owner, crew: first - second }
+    game.board[id] = next
   }
 }
 

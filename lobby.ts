@@ -65,6 +65,10 @@ function act(game: Game, me: number, action: string, data: Record<string, unknow
         typeof gift === 'boolean',
       'Invalid order.',
     )
+    check(
+      data.expectedOwner === undefined || data.expectedOwner === game.board[to]?.owner,
+      'The island changed hands. Review your order.',
+    )
     try {
       launch(game, me, { from, to, crew, gift })
     } catch (error) {

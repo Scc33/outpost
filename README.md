@@ -63,6 +63,8 @@ npm run check
 npm run serve
 ```
 
+`npm run check` typechecks the client and server, runs ESLint and the deterministic tests, and builds the game. After that, run `npx playwright install chromium` once and `npm run test:e2e` for browser checks. They start an isolated in-memory server on port 4175. To test with a local Chrome installation instead, use `PW_CHANNEL=chrome npm run test:e2e`. CI runs both suites on pushes and pull requests.
+
 For UI work, keep the game server running on port 3000 and start `npm run dev` in another terminal. Vite proxies the local API and reloads the React client when you edit it. Restart with `npm start` after editing server or shared rules. Keep game rules deterministic and time conversions at the server boundary.
 
 | File                                     | Responsibility                                          |

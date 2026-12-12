@@ -1,0 +1,179 @@
+aside {
+  padding: 22px 20px;
+  background: var(--panel);
+  overflow: auto;
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-size: 14px;
+}
+aside > * {
+  flex: none;
+}
+aside h2 {
+  font-size: 21px;
+}
+aside p {
+  font-size: 13px;
+  margin-top: 6px;
+}
+.origin h2 svg,
+.crew svg {
+  color: var(--gold);
+}
+.crew {
+  font: 20px var(--mono);
+  gap: 7px;
+}
+.section-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 24px 0 12px;
+}
+.destinations,
+.inflight,
+.list {
+  display: grid;
+  gap: 6px;
+  max-height: 26vh;
+  overflow: auto;
+}
+.destinations button,
+.scores button,
+.inflight button {
+  justify-content: start;
+  text-align: left;
+  width: 100%;
+}
+.destinations button {
+  padding: 12px;
+}
+.destinations button span,
+.destinations b,
+.scores b {
+  display: flex;
+  align-items: center;
+}
+.destinations b,
+.scores b,
+.inflight b {
+  margin-left: auto;
+  gap: 6px;
+  font: 14px var(--mono);
+}
+.destinations button > svg,
+.destinations b svg {
+  color: var(--muted);
+  width: 15px;
+}
+.tip {
+  font-size: 12px;
+  line-height: 1.55;
+  margin-top: 10px;
+}
+.planner .primary {
+  margin-top: 16px;
+}
+.dispatch h2,
+.planner h2 {
+  margin: 10px 0 0;
+}
+.mono {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.stepper {
+  margin: 14px 0 8px;
+}
+.stepper button {
+  padding: 8px;
+  min-width: 40px;
+}
+.amounts {
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.amounts button {
+  flex: 1;
+  padding: 5px;
+  min-height: 32px;
+  font-size: 13px;
+}
+.estimate {
+  font-size: 13px;
+  padding: 13px 0;
+  color: var(--muted);
+}
+.estimate p {
+  font-size: 12px;
+}
+.dispatch .primary,
+.planner .primary {
+  width: 100%;
+  height: 46px;
+}
+.inflight {
+  max-height: 138px;
+}
+.inflight button {
+  font-size: 13px;
+  color: var(--gold);
+}
+.inflight svg {
+  width: 15px;
+}
+.feed nav {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 10px;
+  gap: 16px;
+}
+.feed nav button {
+  color: var(--muted);
+  border: none;
+  background: none;
+  padding: 10px 4px;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+.feed nav button[aria-pressed='true'] {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.list {
+  gap: 0;
+  max-height: 30vh;
+}
+.list p {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.scores button {
+  background: none;
+  border: 0;
+  padding: 7px;
+  min-height: 37px;
+}
+.scores i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  flex: none;
+}
+.chat {
+  max-height: 19vh;
+}
+.feed form {
+  margin-top: 12px;
+  gap: 7px;
+}
+.feed form input,
+.feed form select {
+  font-size: 14px;
+  padding: 8px;
+}
+.feed form button {
+  min-height: 40px;
+}

@@ -1,11 +1,12 @@
-import type { Point } from '../shared/camera'
+import type { Point } from './camera'
 
 // A shaded relief chart drawn once per map, independent of troop and camera updates.
 // The canvas includes a ten percent margin around the playable area for panning.
-export function terrain(canvas: HTMLCanvasElement, islands: Point[], cover: boolean) {
+export function terrain(canvas: HTMLCanvasElement, islands: readonly Point[], cover: boolean) {
   const width = (canvas.width = cover ? 1920 : 1440)
-  const height = (canvas.height = cover ? 1200 : 1200)
-  const ctx = canvas.getContext('2d')!
+  const height = (canvas.height = 1200)
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
   const image = ctx.createImageData(width, height)
   let seed = 119
   function random() {
@@ -25,8 +26,8 @@ export function terrain(canvas: HTMLCanvasElement, islands: Point[], cover: bool
       l = i & 255,
       r = (i + 1) & 255
     return (
-      (samples[a + l] * (1 - u) + samples[a + r] * u) * (1 - v) +
-      (samples[b + l] * (1 - u) + samples[b + r] * u) * v
+      ((samples[a + l] ?? 0) * (1 - u) + (samples[a + r] ?? 0) * u) * (1 - v) +
+      ((samples[b + l] ?? 0) * (1 - u) + (samples[b + r] ?? 0) * u) * v
     )
   }
   const heights = new Float32Array(width * height).fill(-1)
@@ -38,7 +39,10 @@ export function terrain(canvas: HTMLCanvasElement, islands: Point[], cover: bool
     for (let j = Math.max(0, Math.floor(cy - 2 * ry)); j < Math.min(height, cy + 2 * ry); j++) {
       for (let i = Math.max(0, Math.floor(cx - 2 * rx)); i < Math.min(width, cx + 2 * rx); i++) {
         const k = j * width + i
-        heights[k] = Math.max(heights[k], 1 - Math.sqrt(((i - cx) / rx) ** 2 + ((j - cy) / ry) ** 2))
+        heights[k] = Math.max(
+          heights[k] ?? -1,
+          1 - Math.sqrt(((i - cx) / rx) ** 2 + ((j - cy) / ry) ** 2),
+        )
       }
     }
   }
@@ -59,7 +63,7 @@ export function terrain(canvas: HTMLCanvasElement, islands: Point[], cover: bool
     [7, 108, 14],
     [-6, 66, 9],
     [61, 109, 8],
-  ])
+  ] as const)
     rise(x, y, r)
   for (let j = 0, k = 0; j < height; j++) {
     for (let i = 0; i < width; i++, k++) {
@@ -71,11 +75,11 @@ export function terrain(canvas: HTMLCanvasElement, islands: Point[], cover: bool
         weight *= 0.59
         frequency *= 2.09
       }
-      heights[k] += n * 0.95
+      heights[k] = (heights[k] ?? -1) + n * 0.95
     }
   }
   for (let k = 0; k < heights.length; k++) {
-    const h = heights[k]
+    const h = heights[k] ?? -1
     const grain = random() - 0.5
     const slope =
       (heights[k - 1] ?? h) -

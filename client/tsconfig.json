@@ -1,11 +1,10 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
-    "noEmit": true,
     "jsx": "react-jsx",
     "module": "esnext",
     "moduleResolution": "bundler",
     "types": ["vite/client"]
   },
-  "include": ["*.ts", "*.tsx"]
+  "include": ["**/*.ts", "**/*.tsx"]
 }

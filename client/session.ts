@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Commands, Seat, Snapshot } from '../shared/types'
+import { errorMessage, isSnapshot, readSeat } from './response'
+import type { Commands, Snapshot } from '../shared/types'
 import { duration } from '../shared/rules'
 
 export function time(ms: number) {
@@ -7,24 +8,13 @@ export function time(ms: number) {
   const pad = (n: number) => String(n).padStart(2, '0')
   return (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60)
 }
-export function readSeat(raw: string | undefined): Seat | null {
-  if (!raw) return null
-  try {
-    const value = JSON.parse(raw)
-    if (typeof value.code === 'string' && typeof value.token === 'string')
-      return { code: value.code, token: value.token }
-  } catch {
-    return null
-  }
-  return null
-}
-const recent = readSeat(localStorage.recent)
+const recent = readSeat(localStorage.getItem('recent'))
 export const invite = /^#[a-f0-9]{6}$/i.test(location.hash) ? location.hash.slice(1).toUpperCase() : ''
-const current = readSeat(sessionStorage.seat)
+const current = readSeat(sessionStorage.getItem('seat'))
 const initial = invite ? ([current, recent].find((s) => s?.code === invite) ?? null) : current
 
 export function exit() {
-  delete sessionStorage.seat
+  sessionStorage.removeItem('seat')
   history.replaceState(null, '', location.pathname)
   location.reload()
 }
@@ -40,8 +30,9 @@ export function useRoom() {
   const pending = useRef<AbortController | null>(null)
   const sending = useRef(false)
   function forget() {
-    if (readSeat(localStorage.recent)?.token === seat?.token) delete localStorage.recent
-    delete sessionStorage.seat
+    if (readSeat(localStorage.getItem('recent'))?.token === seat?.token)
+      localStorage.removeItem('recent')
+    sessionStorage.removeItem('seat')
   }
   async function request<K extends keyof Commands>(action: K, data: Commands[K]) {
     const poll = action === 'poll'
@@ -62,10 +53,10 @@ export function useRoom() {
         body: JSON.stringify({ ...seat, ...data }),
         signal: controller.signal,
       })
-      const result = await response.json()
+      const result: unknown = await response.json()
       if (pending.current !== controller) return false
       if (!response.ok) {
-        setError(result.error)
+        setError(errorMessage(result))
         if (poll && response.status === 400) {
           setOffline(false)
           forget()
@@ -79,12 +70,14 @@ export function useRoom() {
         exit()
         return true
       }
-      const next: Snapshot = result
+      if (!isSnapshot(result)) throw new Error('Invalid room snapshot')
+      const next = result
       setOffline(false)
       if (!seat || seat.token !== next.token) setSeat({ code: next.code, token: next.token })
       if (!snapshot || !poll) {
-        sessionStorage.seat = JSON.stringify({ code: next.code, token: next.token })
-        localStorage.recent = sessionStorage.seat
+        const saved = JSON.stringify({ code: next.code, token: next.token })
+        sessionStorage.setItem('seat', saved)
+        localStorage.setItem('recent', saved)
         history.replaceState(null, '', location.pathname)
       }
       if ('tick' in next && next.tick === duration) forget()
@@ -124,8 +117,8 @@ export function useRoom() {
     setError,
     busy,
     offline,
-    loading: !!seat && !snapshot,
-    recent: readSeat(localStorage.recent),
+    loading: Boolean(seat) && !snapshot,
+    recent: readSeat(localStorage.getItem('recent')),
     resume: () => setSeat(recent),
   }
 }

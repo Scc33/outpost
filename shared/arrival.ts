@@ -1,3 +1,4 @@
+import { requiredAt } from './requiredAt.js'
 import type { Base, Flight, Playing, Order } from './types.js'
 import { travel } from './rules.js'
 
@@ -5,7 +6,9 @@ import { travel } from './rules.js'
 export function resolve(base: Base, arrivals: Base[]): Base {
   const teams = new Map([[base.owner, base.crew]])
   for (const { owner, crew } of arrivals) teams.set(owner, (teams.get(owner) ?? 0) + crew)
-  const [[leader, first], [, second] = [-1, 0]] = [...teams].sort((a, b) => b[1] - a[1])
+  const ranked = [...teams].sort((a, b) => b[1] - a[1])
+  const [leader, first] = requiredAt(ranked, 0)
+  const second = ranked[1]?.[1] ?? 0
   return { owner: first === second ? -1 : leader, crew: first - second }
 }
 
@@ -26,8 +29,9 @@ export function forecast(
   growth: number,
   order: Order,
 ) {
-  const { owner, crew } = state.board[order.to]
-  if (crew === null) return null
+  const target = state.board[order.to]
+  if (!target || target.crew === null) return null
+  const { owner, crew } = target
   const inbound = state.flights.filter((f) => f.to === order.to)
   const before = simulate({ owner, crew }, state.tick, growth, inbound)
   const after = simulate({ owner, crew }, state.tick, growth, inbound, {

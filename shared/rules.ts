@@ -1,13 +1,12 @@
+import { requiredAt } from './requiredAt.js'
 import type { Island } from './types.js'
 // Each match has the same 720 pulses. Only the server converts real time.
 export const bell = 60
 export const duration = bell * 12
 export const travel = 10
-export function color(id: number) {
-  if (id < 0) return '#c8d7dc'
-  return (
-    ['#ffb856', '#69cef8', '#ff7975', '#77ddbb'][id] ?? 'hsl(' + ((id * 137.508) % 360) + ' 85% 73%)'
-  )
+
+export function islandCount(players: number) {
+  return 3 * players + 1
 }
 
 // Each captain has a port, a mill and a shared border with each neighbour.
@@ -34,12 +33,12 @@ export function chart(n: number) {
   island('Skyspire', 0, 0, 'Beacon', 2, 12)
 
   function link(a: number, b: number) {
-    islands[a].links.push(b)
-    islands[b].links.push(a)
+    requiredAt(islands, a).links.push(b)
+    requiredAt(islands, b).links.push(a)
   }
   for (let i = 0; i < n; i++) {
     link(i, 2 * n + i)
-    link(2 * n + i, 3 * n)
+    link(2 * n + i, islandCount(n) - 1)
     for (const side of [n + i, n + ((i + n - 1) % n)]) {
       link(i, side)
       link(2 * n + i, side)

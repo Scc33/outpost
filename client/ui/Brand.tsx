@@ -67,7 +67,7 @@ export function Tools({
 }
 let audio: AudioContext | undefined
 export function chime(hz = 450) {
-  if (localStorage.sound === 'off' || !window.AudioContext) return
+  if (localStorage.getItem('sound') === 'off' || typeof AudioContext === 'undefined') return
   audio ??= new AudioContext()
   const osc = audio.createOscillator(),
     gain = audio.createGain()

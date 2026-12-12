@@ -1,11 +1,13 @@
+import { requiredAt } from '../../shared/requiredAt'
 import { useState } from 'react'
 import { ArrowRight, ChevronRight, ChevronLeft, Minus, Plus, Send, Users, Star } from 'lucide-react'
-import { forecast } from '../shared/arrival'
-import { clamp } from '../shared/camera'
-import { color, duration, travel } from '../shared/rules'
-import type { Playing, Island } from '../shared/types'
-import { type Session, time, exit } from './session'
-import { symbol } from './Map'
+import { forecast } from '../../shared/arrival'
+import { clamp } from '../map/camera'
+import { color } from '../ui/color'
+import { duration, travel } from '../../shared/rules'
+import type { Playing, Island } from '../../shared/types'
+import { type Session, time, exit } from '../session'
+import { symbol } from '../map/Relief'
 
 interface Props {
   state: Playing
@@ -35,9 +37,9 @@ export function Orders(props: Props) {
     )
   }
   if (to !== null)
-    return <Dispatch {...props} key={[from, to, state.board[to].owner].join('-')} to={to} />
-  const origin = islands[from]
-  const crew = state.board[from].crew
+    return <Dispatch {...props} key={[from, to, requiredAt(state.board, to).owner].join('-')} to={to} />
+  const origin = requiredAt(islands, from)
+  const crew = requiredAt(state.board, from).crew
   return (
     <section className="origin">
       <div className="row spread">
@@ -57,10 +59,10 @@ export function Orders(props: Props) {
       <div className="section-label">Choose destination</div>
       <div className="destinations">
         {origin.links
-          .filter((i) => islands[i].type !== 'Port' || i === state.me)
+          .filter((i) => requiredAt(islands, i).type !== 'Port' || i === state.me)
           .map((i) => {
-            const a = islands[i],
-              base = state.board[i]
+            const a = requiredAt(islands, i),
+              base = requiredAt(state.board, i)
             return (
               <button key={i} onClick={() => select(i)}>
                 <span style={{ color: color(base.owner) }}>{symbol(a.type)}</span>
@@ -86,26 +88,26 @@ export function Orders(props: Props) {
 }
 
 function Dispatch({ state, session, islands, from, to, cancel, switchTo }: Props & { to: number }) {
-  const target = state.board[to]
-  const total = state.board[from].crew ?? 0
+  const target = requiredAt(state.board, to)
+  const total = requiredAt(state.board, from).crew ?? 0
   const max = total - 1
   const [requested, setRequested] = useState(Math.max(1, Math.round(max / 2)))
   const [gift, setGift] = useState(false)
   const crew = clamp(requested, 1, Math.max(1, max))
   const order = { from, to, crew, gift, expectedOwner: target.owner }
-  const preview = forecast(state, islands[to].growth, order)
+  const preview = forecast(state, requiredAt(islands, to).growth, order)
   const ally = target.owner === state.me
   const tooLate = state.tick + travel > duration
   const name = (owner: number) =>
-    owner < 0 ? 'Neutral' : owner === state.me ? 'You' : state.players[owner].name
+    owner < 0 ? 'Neutral' : owner === state.me ? 'You' : requiredAt(state.players, owner).name
   return (
     <section className="dispatch">
       <button className="link" onClick={cancel}>
         <ChevronLeft />
-        {islands[from].name} · {total} available
+        {requiredAt(islands, from).name} · {total} available
       </button>
       <div className="row spread">
-        <h2>{islands[to].name}</h2>
+        <h2>{requiredAt(islands, to).name}</h2>
         <span className="mono">{time(travel * state.ms)} flight</span>
       </div>
       <p>
@@ -176,8 +178,10 @@ function Dispatch({ state, session, islands, from, to, cancel, switchTo }: Props
           <button
             className="primary"
             disabled={session.busy || session.offline}
-            onClick={async () => {
-              if (await session.request('launch', order)) cancel()
+            onClick={() => {
+              void session.request('launch', order).then((sent) => {
+                if (sent) cancel()
+              })
             }}
           >
             <Send />

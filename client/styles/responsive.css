@@ -1,0 +1,167 @@
+@media (max-width: 900px) {
+  .match {
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
+  .play {
+    display: block;
+  }
+  .board {
+    height: clamp(400px, 55svh, 620px);
+  }
+  .bar {
+    padding: 0 12px;
+    height: 56px;
+    gap: 6px;
+  }
+  .bar button,
+  .bar .tools button {
+    background: none;
+    border: none;
+    padding: 5px;
+    width: auto;
+  }
+  .bar .tools {
+    gap: 5px;
+  }
+  .logo span,
+  .tools span,
+  .mode {
+    display: none;
+  }
+  .clock {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .clock span {
+    margin-left: 6px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .clock > svg {
+    display: none;
+  }
+  .base {
+    --diam: 32px;
+    font-size: 14px;
+  }
+  .base-label {
+    font-size: 10px;
+    gap: 3px;
+    padding: 3px 5px;
+    top: calc(100% + 5px);
+  }
+  .base-label > svg {
+    display: none;
+  }
+  .map-readout {
+    top: 6px;
+    left: 6px;
+    font-size: 9px;
+    padding: 5px;
+    max-width: 34%;
+  }
+  .map-tools {
+    bottom: 6px;
+    left: 6px;
+  }
+  .map-tools button {
+    width: 35px;
+    min-height: 36px;
+  }
+  aside {
+    padding: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .section-label {
+    margin: 14px 0 8px;
+  }
+  .destinations {
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  }
+  .destinations button {
+    font-size: 13px;
+    padding: 8px;
+    gap: 6px;
+  }
+  .destinations button > svg {
+    display: none;
+  }
+  .choices {
+    width: min(335px, 90vw);
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .home {
+    align-items: end;
+    padding-top: 36svh;
+    padding-bottom: 6svh;
+  }
+  .intro {
+    margin: 0 auto;
+    width: min(88vw, 390px);
+  }
+  .cover {
+    width: 175%;
+    left: -75%;
+    height: 54svh;
+  }
+  .home:after {
+    background: linear-gradient(0deg, #08141a 46%, #08141ad9 56%, transparent 78%);
+  }
+  .intro > p {
+    font-size: 14px;
+  }
+  .kicker {
+    font-size: 10px;
+  }
+  h1 {
+    font-size: clamp(60px, 17vw, 82px);
+    margin: 12px 0;
+  }
+  .choices {
+    margin-top: 28px;
+    width: 100%;
+  }
+  .home + .tools {
+    top: 14px;
+    right: 14px;
+  }
+  .station span {
+    width: 34px;
+    height: 34px;
+  }
+  .station svg {
+    width: 18px;
+    height: 18px;
+  }
+  .station small {
+    font-size: 9px;
+  }
+  .station[aria-pressed='true']:before {
+    inset: -12px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .intro {
+    margin: 24px 6vw;
+  }
+  .choices {
+    margin-top: 18px;
+    gap: 7px;
+  }
+  .choices button {
+    min-height: 43px;
+  }
+  h1 {
+    font-size: 60px;
+    margin: 10px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,135 +1,16 @@
+import { requiredAt } from '../../shared/requiredAt'
 import { useState, useEffect, useMemo, useRef, type ReactNode } from 'react'
-import { LogOut, Clock3, Bell, Star, Send, X, ArrowRight } from 'lucide-react'
-import type { Playing, Island } from '../shared/types'
-import { bell, chart, color, duration } from '../shared/rules'
-import { frame, overview } from '../shared/camera'
-import { MapBoard } from './Map'
+import { LogOut, Clock3, Bell, Send, X, ArrowRight } from 'lucide-react'
+import type { Playing } from '../../shared/types'
+import { bell, chart, duration } from '../../shared/rules'
+import { frame, overview } from '../map/camera'
+import { MapBoard } from '../map/MapBoard'
+import { Feed } from './Feed'
 import { RoutePanel } from './RoutePanel'
-import { routeTo } from '../shared/routes'
+import { routeTo } from '../../shared/routes'
 import { Orders } from './Orders'
-import { chime, Dialog, Mark } from './Brand'
-import { time, exit, type Session } from './session'
-
-function Feed({
-  state,
-  session,
-  islands,
-  focus,
-}: {
-  state: Playing
-  session: Session
-  islands: Island[]
-  focus: (i: number) => void
-}) {
-  const [tab, setTab] = useState('Scores')
-  const [read, setRead] = useState(0)
-  const { messages, players } = state
-  const humans = players.filter((p) => !p.bot)
-  const tabs = humans.length === 1 ? ['Scores', 'Log'] : ['Scores', 'Log', 'Chat']
-  const unread = messages.length > read && tab !== 'Chat'
-  const points = state.connected.reduce((n, i) => n + islands[i].points, 0)
-  return (
-    <section className="feed">
-      <nav>
-        {tabs.map((t) => (
-          <button
-            key={t}
-            aria-pressed={tab === t}
-            onClick={() => {
-              setTab(t)
-              setRead(messages.length)
-            }}
-          >
-            {t}
-            {t === 'Chat' && unread ? ' •' : ''}
-          </button>
-        ))}
-      </nav>
-      {tab === 'Scores' ? (
-        <>
-          <div className="list scores">
-            {players
-              .map((p, i) => ({ p, i }))
-              .sort((a, b) => b.p.score - a.p.score)
-              .map(({ p, i }) => (
-                <button key={i} onClick={() => focus(i)} title={'Find Port ' + (i + 1)}>
-                  <i style={{ background: color(i) }} />
-                  {p.name}
-                  {i === state.me ? ' (you)' : ''}
-                  <b>
-                    {p.score}
-                    <Star />
-                  </b>
-                </button>
-              ))}
-          </div>
-          <p className="tip">
-            Your next bell · +{points} {points === 1 ? 'star' : 'stars'}
-          </p>
-        </>
-      ) : tab === 'Log' ? (
-        <div className="list">
-          {state.news.map((n, i) => (
-            <p key={i}>{n.text}</p>
-          ))}
-          {!state.news.length && <p>Captures and scores will appear here.</p>}
-        </div>
-      ) : (
-        <>
-          <div className="list chat">
-            {[...messages].reverse().map((m, i) => (
-              <p key={i}>
-                <b style={{ color: color(m.from) }}>
-                  {players[m.from].name}
-                  {m.to >= 0 ? ' → ' + players[m.to].name : ''}
-                </b>{' '}
-                {m.text}
-              </p>
-            ))}
-            {!messages.length && <p>No messages yet.</p>}
-          </div>
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault()
-              const form = e.currentTarget
-              const data = new FormData(form)
-              if (
-                await session.request('chat', {
-                  to: Number(data.get('to')),
-                  text: String(data.get('text')),
-                })
-              )
-                form.querySelector('input')!.value = ''
-            }}
-          >
-            <select name="to" aria-label="Recipient">
-              <option value="-1">Everyone</option>
-              {players.map((p, i) =>
-                p.bot || i === state.me ? null : (
-                  <option key={i} value={i}>
-                    Private · {p.name}
-                  </option>
-                ),
-              )}
-            </select>
-            <div className="row">
-              <input
-                name="text"
-                placeholder="Message"
-                required
-                maxLength={200}
-                disabled={session.busy}
-              />
-              <button aria-label="Send message" className="primary">
-                <Send />
-              </button>
-            </div>
-          </form>
-        </>
-      )}
-    </section>
-  )
-}
+import { chime, Dialog, Mark } from '../ui/Brand'
+import { time, exit, type Session } from '../session'
 
 export function Match({
   session,
@@ -143,7 +24,7 @@ export function Match({
   const { players, me, board } = state
   const islands = useMemo(() => chart(players.length), [players.length])
   const [selection, setSelection] = useState<{ from: number; to: number | null }>({ from: me, to: null })
-  const { from, to } = board[selection.from].owner === me ? selection : { from: me, to: null }
+  const { from, to } = board[selection.from]?.owner === me ? selection : { from: me, to: null }
   const [goal, setGoal] = useState<number | null>(null)
   const path = useMemo(
     () => (goal === null ? [] : routeTo(islands, board, me, from, goal)),
@@ -151,7 +32,7 @@ export function Match({
   )
   const [leaving, setLeaving] = useState(false)
   const [camera, setCamera] = useState(() =>
-    players.length > 7 ? frame(islands[me], players.length / 5) : overview,
+    players.length > 7 ? frame(requiredAt(islands, me), players.length / 5) : overview,
   )
   const [now, setNow] = useState(session.sync)
   const last = useRef(state.tick)
@@ -168,7 +49,7 @@ export function Match({
   const count = Math.floor(state.tick / bell)
   const next = (count + 1) * bell * state.ms - elapsed
   const { setError } = session
-  const active = state.flights.filter((f) => f.sender === me || board[f.to].owner === me)
+  const active = state.flights.filter((f) => f.sender === me || requiredAt(board, f.to).owner === me)
   const practice = players.filter((p) => !p.bot).length === 1
   function select(id: number) {
     setGoal(null)
@@ -176,14 +57,17 @@ export function Match({
     setError('')
   }
   function focus(id: number) {
-    setCamera(frame(islands[id], Math.max(camera.zoom, 1.7, players.length / 5)))
+    setCamera(frame(requiredAt(islands, id), Math.max(camera.zoom, 1.7, players.length / 5)))
   }
   function home() {
     select(me)
     focus(me)
   }
   function route(origin: number, id: number) {
-    if (!islands[origin].links.includes(id) || (islands[id].type === 'Port' && id !== me)) {
+    if (
+      !requiredAt(islands, origin).links.includes(id) ||
+      (requiredAt(islands, id).type === 'Port' && id !== me)
+    ) {
       select(origin)
       setGoal(id)
       return
@@ -194,12 +78,16 @@ export function Match({
   }
   function fromList(id: number) {
     choose(id)
-    const island = islands[id]
+    const island = requiredAt(islands, id)
     if (Math.max(Math.abs(island.x - camera.x), Math.abs(island.y - camera.y)) * camera.zoom > 44)
       focus(id)
   }
   function choose(id: number) {
-    if (id === from || (board[id].owner === me && (id === to || !islands[from].links.includes(id))))
+    if (
+      id === from ||
+      (requiredAt(board, id).owner === me &&
+        (id === to || !requiredAt(islands, from).links.includes(id)))
+    )
       select(id)
     else route(from, id)
   }
@@ -270,14 +158,14 @@ export function Match({
               }}
             />
           )}
-          {!!active.length && (
+          {active.length > 0 && (
             <div className="inflight">
               {active.map((f, i) => (
                 <button key={i} onClick={() => focus(f.to)}>
                   <Send />
                   {f.crew}
                   <ArrowRight />
-                  {islands[f.to].name}
+                  {requiredAt(islands, f.to).name}
                   <b>{time(f.arrival * state.ms - elapsed)}</b>
                 </button>
               ))}
